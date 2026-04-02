@@ -1,0 +1,22 @@
+time="2026-03-25T23:51:05+05:30" level=warning msg="S:\\My_Stuffs\\RTBDA\\marsrover\\docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+airflow-webserver  | 
+airflow-webserver  | [[34m2026-03-25T17:20:24.698+0000[0m] {[34mconfiguration.py:[0m2066} INFO[0m - Creating new FAB webserver config file in: /opt/airflow/webserver_config.py[0m
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.
+airflow-webserver  | 
+airflow-webserver  | ERROR: You need to initialize the database. Please run `airflow db init`. Make sure the command is run using Airflow version 2.7.1.

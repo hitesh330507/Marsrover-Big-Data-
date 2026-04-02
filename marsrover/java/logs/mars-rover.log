@@ -1,0 +1,4 @@
+2026-03-25 22:44:24.361 [main] INFO  c.m.marsrover.MarsroverApplication - Starting MarsroverApplication using Java 17.0.11 with PID 16888 (S:\My_Stuffs\RTBDA\marsrover\java\target\classes started by Admin in S:\My_Stuffs\RTBDA\marsrover\java)
+2026-03-25 22:44:24.362 [main] DEBUG c.m.marsrover.MarsroverApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-03-25 22:44:24.363 [main] INFO  c.m.marsrover.MarsroverApplication - The following 1 profile is active: "dev"
+2026-03-25 22:44:25.897 [main] INFO  c.m.marsrover.MarsroverApplication - Started MarsroverApplication in 1.965 seconds (process running for 2.361)

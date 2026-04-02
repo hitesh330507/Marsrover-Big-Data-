@@ -1,0 +1,25 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.marsrover:marsrover >-----------------------
+[INFO] Building marsrover 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for org.apache.yetus:audience-annotations:jar:0.5.0 during dependency collection step for project (use -X to see details)
+[WARNING] The POM for org.apache.flink:flink-connector-kafka:jar:3.1.0-1.19 is missing, no dependency information available
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.955 s
+[INFO] Finished at: 2026-03-25T16:30:09+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project marsrover: Could not resolve dependencies for project com.marsrover:marsrover:jar:0.0.1-SNAPSHOT
+[ERROR] dependency: org.apache.flink:flink-connector-kafka:jar:3.1.0-1.19 (compile)
+[ERROR] 	org.apache.flink:flink-connector-kafka:jar:3.1.0-1.19 was not found in https://repo.maven.apache.org/maven2 during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of central has elapsed or updates are forced
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException

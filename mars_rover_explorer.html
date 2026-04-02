@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mars Rover — API Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --mars-red: #c0392b;
+    --mars-orange: #e67e22;
+    --mars-dust: #d4956a;
+    --surface: #0a0a0f;
+    --panel: #0f0f1a;
+    --panel2: #141420;
+    --border: #2a2a40;
+    --glow: #e67e2240;
+    --text: #e8ddd0;
+    --muted: #7a6e65;
+    --accent: #ff6b35;
+    --green: #39d353;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #ffffff55 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, #ffffff33 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, #ffffff44 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, #ffffff22 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 40%, #ffffff33 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 85%, #ffffff22 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 50%, #ffffff44 0%, transparent 100%),
+      radial-gradient(2px 2px at 90% 15%, #ffffff55 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 70%, #ffffff33 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, #ffffff22 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .mission-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--mars-orange);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #ff6b35, #e67e22, #c0392b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  /* STEP BADGE */
+  .step-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #c0392b22, #e67e2222);
+    border: 1px solid #c0392b55;
+    border-radius: 20px;
+    padding: 0.25rem 0.9rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--mars-orange);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .panel-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--mars-orange);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    background: var(--mars-orange);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* CONTROLS */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    padding: 0.55rem 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--mars-orange);
+    box-shadow: 0 0 0 2px var(--glow);
+  }
+
+  .api-key-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .api-key-row input { flex: 1; }
+
+  .demo-badge {
+    background: #39d35322;
+    border: 1px solid #39d35355;
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .demo-badge:hover { background: #39d35344; }
+
+  /* FETCH BUTTON */
+  .fetch-btn {
+    width: 100%;
+    padding: 0.85rem;
+    background: linear-gradient(135deg, #c0392b, #e67e22);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    text-transform: uppercase;
+  }
+  .fetch-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .fetch-btn:active { transform: translateY(0); }
+  .fetch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    margin-bottom: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    min-height: 38px;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 1.5s infinite; }
+  .dot.loading { background: var(--mars-orange); animation: pulse 0.8s infinite; }
+  .dot.error { background: var(--mars-red); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--mars-orange);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  /* CAMERA CHART */
+  .camera-bars { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .cam-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 40px;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+  }
+
+  .cam-name { color: var(--muted); text-align: right; }
+  .cam-count { color: var(--mars-orange); text-align: right; }
+
+  .bar-track {
+    height: 8px;
+    background: var(--panel2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c0392b, #e67e22);
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* IMAGE GRID */
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .img-card {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    aspect-ratio: 1;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .img-card:hover {
+    transform: scale(1.03);
+    border-color: var(--mars-orange);
+  }
+
+  .img-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, #000000cc);
+    padding: 0.5rem 0.4rem 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--mars-dust);
+    letter-spacing: 0.05em;
+  }
+
+  /* JSON VIEWER */
+  .json-viewer {
+    background: #07070f;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    max-height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .json-viewer::-webkit-scrollbar { width: 4px; }
+  .json-viewer::-webkit-scrollbar-track { background: transparent; }
+  .json-viewer::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .json-key { color: #79b8ff; }
+  .json-str { color: #9ecbff; }
+  .json-num { color: #f8c555; }
+  .json-bool { color: #85e89d; }
+  .json-null { color: #b392f0; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+
+  .tab {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--mars-orange);
+    border-color: var(--mars-orange);
+    background: var(--glow);
+  }
+
+  .tab:hover:not(.active) { color: var(--text); border-color: var(--border); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* API URL display */
+  .api-url-box {
+    background: #07070f;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.7rem 0.9rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: #79b8ff;
+    word-break: break-all;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+  }
+
+  .empty-state .icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.4;
+  }
+
+  .empty-state p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000000cc;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 85vh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 1rem; right: 1.5rem;
+    font-size: 1.5rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    background: none; border: none;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 2px solid var(--mars-orange);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .controls-grid { grid-template-columns: 1fr 1fr; }
+    .image-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="step-badge">◈ PHASE 01 — DATA EXPLORATION</div>
+    <h1>MARS ROVER<br>API EXPLORER</h1>
+    <p class="subtitle">NASA Mars Rover Photos API · Lambda Architecture · Step 1 of 6</p>
+  </header>
+
+  <!-- CONFIGURATION PANEL -->
+  <div class="panel" style="animation-delay:0.1s">
+    <div class="panel-title">Mission Configuration</div>
+
+    <div class="field-group" style="margin-bottom:0.8rem">
+      <label>NASA API Key</label>
+      <div class="api-key-row">
+        <input type="text" id="apiKey" placeholder="Enter your API key or use DEMO_KEY" value="DEMO_KEY"/>
+        <span class="demo-badge" onclick="setDemo()">USE DEMO</span>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="field-group">
+        <label>Rover</label>
+        <select id="rover" onchange="updateCameras()">
+          <option value="curiosity">Curiosity</option>
+          <option value="opportunity">Opportunity</option>
+          <option value="spirit">Spirit</option>
+          <option value="perseverance">Perseverance</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Camera</label>
+        <select id="camera">
+          <option value="">All Cameras</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Sol (Martian Day)</label>
+        <input type="number" id="sol" value="1000" min="1" max="4000"/>
+      </div>
+      <div class="field-group">
+        <label>Max Photos</label>
+        <select id="maxPhotos">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="api-url-box" id="apiUrlDisplay">→ Configure options above and click FETCH to build your API request</div>
+
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchData()">⬡ FETCH ROVER DATA</button>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Awaiting mission launch...</span>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" style="display:none">
+
+    <!-- STATS -->
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- TABS -->
+    <div class="panel" style="animation-delay:0.2s">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('images', this)">Images</button>
+        <button class="tab" onclick="switchTab('cameras', this)">Camera Analysis</button>
+        <button class="tab" onclick="switchTab('json', this)">Raw JSON</button>
+        <button class="tab" onclick="switchTab('summary', this)">Summary</button>
+      </div>
+
+      <!-- IMAGES TAB -->
+      <div class="tab-content active" id="tab-images">
+        <div class="image-grid" id="imageGrid"></div>
+      </div>
+
+      <!-- CAMERAS TAB -->
+      <div class="tab-content" id="tab-cameras">
+        <div class="panel-title">Camera Usage Breakdown</div>
+        <div class="camera-bars" id="cameraBars"></div>
+      </div>
+
+      <!-- JSON TAB -->
+      <div class="tab-content" id="tab-json">
+        <div class="panel-title">Raw API Response (first 3 records)</div>
+        <div class="json-viewer" id="jsonViewer"></div>
+      </div>
+
+      <!-- SUMMARY TAB -->
+      <div class="tab-content" id="tab-summary">
+        <div class="panel-title">What This Data Tells Us</div>
+        <div id="summaryContent" style="font-size:0.85rem; line-height:1.9; color:var(--text)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div id="emptyState" class="panel">
+    <div class="empty-state">
+      <div class="icon">🔭</div>
+      <p>Launch a query to begin exploring Mars rover data</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt=""/>
+</div>
+
+<script>
+const CAMERAS = {
+  curiosity:    ['FHAZ','RHAZ','MAST','CHEMCAM','MAHLI','MARDI','NAVCAM'],
+  opportunity:  ['FHAZ','RHAZ','NAVCAM','PANCAM','MINITES'],
+  spirit:       ['FHAZ','RHAZ','NAVCAM','PANCAM','MINITES'],
+  perseverance: ['EDL_RUCAM','EDL_RDCAM','EDL_DDCAM','EDL_PUCAM1','EDL_PUCAM2','NAVCAM_LEFT','NAVCAM_RIGHT','MCZ_RIGHT','MCZ_LEFT','FRONT_HAZCAM_LEFT_A','FRONT_HAZCAM_RIGHT_A','REAR_HAZCAM_LEFT','REAR_HAZCAM_RIGHT','SKYCAM','SHERLOC_WATSON']
+};
+
+let allPhotos = [];
+
+function updateCameras() {
+  const rover = document.getElementById('rover').value;
+  const sel = document.getElementById('camera');
+  sel.innerHTML = '<option value="">All Cameras</option>';
+  CAMERAS[rover].forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+  updateApiUrl();
+}
+
+function setDemo() {
+  document.getElementById('apiKey').value = 'DEMO_KEY';
+  updateApiUrl();
+}
+
+function updateApiUrl() {
+  const rover = document.getElementById('rover').value;
+  const sol   = document.getElementById('sol').value;
+  const cam   = document.getElementById('camera').value;
+  const key   = document.getElementById('apiKey').value || 'DEMO_KEY';
+  let url = `https://api.nasa.gov/mars-photos/api/v1/rovers/${rover}/photos?sol=1000&camera=${cam}&api_key=${key}`;
+  // if (cam) url += `&camera=${cam.toLowerCase()}`;
+  document.getElementById('apiUrlDisplay').textContent = '→ ' + url;
+  return url;
+}
+
+['rover','sol','camera','apiKey'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateApiUrl);
+  document.getElementById(id).addEventListener('change', updateApiUrl);
+});
+
+updateCameras();
+
+function setStatus(state, msg) {
+  const dot  = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  dot.className = 'dot ' + state;
+  text.innerHTML = state === 'loading'
+    ? `<span class="spinner"></span>&nbsp;&nbsp;${msg}`
+    : msg;
+}
+
+async function fetchData() {
+  const btn = document.getElementById('fetchBtn');
+  const key = document.getElementById('apiKey').value || 'DEMO_KEY';
+  const rover = document.getElementById('rover').value;
+  const sol   = document.getElementById('sol').value;
+  const cam   = document.getElementById('camera').value;
+  const max   = parseInt(document.getElementById('maxPhotos').value);
+
+  let url = `https://api.nasa.gov/mars-photos/api/v1/rovers/${rover}/photos?sol=1000&camera=${cam}&api_key=${key}`;
+  // if (cam) url += `&camera=${cam.toLowerCase()}`;
+
+  btn.disabled = true;
+  setStatus('loading', `Contacting NASA API... fetching ${rover} photos from Sol ${sol}`);
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'none';
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    allPhotos = (data.photos || []).slice(0, max);
+
+    if (allPhotos.length === 0) {
+      setStatus('error', `No photos found for ${rover} on Sol ${sol}${cam ? ` with camera ${cam}` : ''}. Try a different sol.`);
+      document.getElementById('emptyState').style.display = 'block';
+    } else {
+      setStatus('active', `✓ Received ${allPhotos.length} photos | Rover: ${rover.toUpperCase()} | Sol: ${sol} | Earth Date: ${allPhotos[0].earth_date}`);
+      renderResults(allPhotos, data.photos.length);
+      document.getElementById('results').style.display = 'block';
+    }
+  } catch(e) {
+    setStatus('error', `✕ API Error: ${e.message}. Check your API key or try again.`);
+    document.getElementById('emptyState').style.display = 'block';
+  }
+
+  btn.disabled = false;
+}
+
+function renderResults(photos, total) {
+  renderStats(photos, total);
+  renderImages(photos);
+  renderCameras(photos);
+  renderJson(photos);
+  renderSummary(photos, total);
+}
+
+function renderStats(photos, total) {
+  const cams = [...new Set(photos.map(p => p.camera.name))];
+  const earthDate = photos[0].earth_date;
+  const rover = photos[0].rover.name;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card">
+      <span class="stat-value">${photos.length}</span>
+      <span class="stat-label">Photos Fetched</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">${total}</span>
+      <span class="stat-label">Total Available</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">${cams.length}</span>
+      <span class="stat-label">Cameras Used</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" style="font-size:0.9rem">${earthDate}</span>
+      <span class="stat-label">Earth Date</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" style="font-size:1rem">${rover}</span>
+      <span class="stat-label">Rover</span>
+    </div>
+  `;
+}
+
+function renderImages(photos) {
+  const grid = document.getElementById('imageGrid');
+  grid.innerHTML = '';
+  photos.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'img-card';
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.innerHTML = `
+      <img src="${p.img_src}" alt="Mars photo" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22><rect fill=%22%230f0f1a%22 width=%22160%22 height=%22160%22/><text x=%2280%22 y=%2285%22 text-anchor=%22middle%22 fill=%22%237a6e65%22 font-size=%2212%22>No Image</text></svg>'"/>
+      <div class="img-overlay">${p.camera.name} · #${p.id}</div>
+    `;
+    card.addEventListener('click', () => openLightbox(p.img_src));
+    grid.appendChild(card);
+  });
+}
+
+function renderCameras(photos) {
+  const counts = {};
+  photos.forEach(p => { counts[p.camera.name] = (counts[p.camera.name] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0][1];
+
+  document.getElementById('cameraBars').innerHTML = sorted.map(([cam, count]) => `
+    <div class="cam-row">
+      <span class="cam-name">${cam}</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/max*100).toFixed(1)}%"></div>
+      </div>
+      <span class="cam-count">${count}</span>
+    </div>
+  `).join('');
+}
+
+function renderJson(photos) {
+  const sample = photos.slice(0,3);
+  document.getElementById('jsonViewer').innerHTML = syntaxHighlight(JSON.stringify(sample, null, 2));
+}
+
+function syntaxHighlight(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+      let cls = 'json-num';
+      if (/^"/.test(m)) cls = /:$/.test(m) ? 'json-key' : 'json-str';
+      else if (/true|false/.test(m)) cls = 'json-bool';
+      else if (/null/.test(m)) cls = 'json-null';
+      return `<span class="${cls}">${m}</span>`;
+    });
+}
+
+function renderSummary(photos, total) {
+  const cams = {};
+  photos.forEach(p => { cams[p.camera.name] = (cams[p.camera.name]||0)+1; });
+  const topCam = Object.entries(cams).sort((a,b)=>b[1]-a[1])[0];
+  const rover  = photos[0].rover;
+
+  document.getElementById('summaryContent').innerHTML = `
+    <p style="margin-bottom:1rem; padding:0.8rem; background:var(--panel2); border-left:3px solid var(--mars-orange); border-radius:0 5px 5px 0; font-size:0.8rem; color:var(--muted); font-family:'Share Tech Mono',monospace; letter-spacing:0.05em">
+      ◈ This is the kind of data insight the <strong style="color:var(--mars-orange)">Speed Layer (Kafka)</strong> will generate in real-time in later steps.
+    </p>
+    <p><strong style="color:var(--mars-orange)">${rover.name}</strong> was launched on <strong>${rover.launch_date}</strong> and landed on <strong>${rover.landing_date}</strong>.</p>
+    <br/>
+    <p>On Sol <strong style="color:var(--mars-orange)">${photos[0].sol}</strong> (Earth date: ${photos[0].earth_date}), the rover captured a total of <strong>${total}</strong> photographs across multiple cameras.</p>
+    <br/>
+    <p>The most active camera was <strong style="color:var(--mars-orange)">${topCam[0]}</strong>, responsible for ${topCam[1]} of the ${photos.length} fetched photos — showing which instruments are most relied upon during surface operations.</p>
+    <br/>
+    <p>In the <strong>Batch Layer</strong> (Step 4), we'll loop through hundreds of sols like this one to build long-term trends. In the <strong>Speed Layer</strong> (Step 3), this same API call will run automatically every few minutes and stream results into <strong>Apache Kafka</strong>.</p>
+    <br/>
+    <p style="color:var(--muted); font-size:0.8rem;">📌 Key fields we'll use in Kafka messages: <code style="color:#79b8ff">id, sol, earth_date, camera.name, rover.name, img_src</code></p>
+  `;
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+</script>
+</body>
+</html>

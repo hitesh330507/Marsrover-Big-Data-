@@ -1,0 +1,10 @@
+columns format version: 1
+8 columns:
+`event_id` String
+`rover_id` String
+`timestamp` String
+`temperature` Float64
+`speed` Float64
+`battery_level` Float64
+`tilt_x` Float64
+`tilt_y` Float64

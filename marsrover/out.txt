@@ -1,0 +1,2 @@
+std::exception. Code: 1001, type: std::__1::__fs::filesystem::filesystem_error, e.what() = filesystem error: in rename: Permission denied ["/var/lib/clickhouse/store/c6e/c6edf13d-60eb-4767-9d40-9d237d3f9dff/tmp_insert_all_5_5_0/"] ["/var/lib/clickhouse/store/c6e/c6edf13d-60eb-4767-9d40-9d237d3f9dff/all_5_5_0/"]
+Cannot print extra info for Poco::Exception (version 23.8.16.16 (official build))
